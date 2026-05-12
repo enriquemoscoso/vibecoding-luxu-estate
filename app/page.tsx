@@ -62,20 +62,12 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {regularProperties.map((property, index) => {
-              // Replicating the hidden classes from the HTML prototype
-              let hiddenClass = "";
-              if (index === 4) hiddenClass = "hidden xl:flex";
-              if (index === 5) hiddenClass = "hidden lg:flex";
-
-              return (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  className={hiddenClass}
-                />
-              );
-            })}
+            {regularProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+              />
+            ))}
           </div>
 
           <div className="mt-12 text-center">

@@ -1,16 +1,13 @@
 @import "tailwindcss";
 
+/* Disable dark mode by requiring a specific class that we never use */
+@custom-variant dark (&:is(.dark *));
+
 :root {
   --background: #EEF6F6; /* Clear Day */
   --foreground: #19322F; /* Nordic */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f231f; /* background-dark */
-    --foreground: #ffffff;
-  }
-}
 
 @theme inline {
   --color-background: var(--background);

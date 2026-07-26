@@ -9,6 +9,7 @@ import { Property } from "@/data/mockProperties"; // We reuse the type for now
 export default async function Home(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const searchParams = await props.searchParams;
   const page = searchParams?.page ? parseInt(searchParams.page as string) : 1;
+  const typeFilter = searchParams?.type as string | undefined;
   const pageSize = 8;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
@@ -20,19 +21,27 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
     .eq("isFeatured", true)
     .limit(2);
 
-  // Obtener propiedades regulares paginadas
-  const { data: regularData, count } = await supabase
+  // Construir consulta para propiedades regulares paginadas
+  let query = supabase
     .from("properties")
     .select("*", { count: "exact" })
-    .eq("isFeatured", false)
+    .eq("isFeatured", false);
+
+  if (typeFilter === "SALE" || typeFilter === "RENT") {
+    query = query.eq("listingType", typeFilter);
+  }
+
+  const { data: regularData, count } = await query
     .range(from, to)
     .order("created_at", { ascending: false });
 
   const featuredProperties = (featuredData || []) as Property[];
   const regularProperties = (regularData || []) as Property[];
   const totalCount = count || 0;
-  const hasNextPage = to + 1 < totalCount;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const hasNextPage = page < totalPages;
   const hasPrevPage = page > 1;
+  const typeParam = typeFilter ? `&type=${typeFilter}` : "";
 
   return (
     <>
@@ -77,60 +86,117 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
               </p>
             </div>
 
-            <div className="hidden md:flex bg-white dark:bg-white/5 p-1 rounded-lg">
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium bg-nordic-dark text-white shadow-sm">
+            <div className="hidden md:flex bg-white dark:bg-white/5 p-1 rounded-lg border border-gray-100 dark:border-white/10">
+              <Link
+                href="/?page=1"
+                scroll={false}
+                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  !typeFilter
+                    ? "bg-nordic-dark text-white shadow-sm dark:bg-white dark:text-black font-semibold"
+                    : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
+                }`}
+              >
                 All
-              </button>
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium text-nordic-muted hover:text-nordic-dark dark:hover:text-white">
+              </Link>
+              <Link
+                href="/?type=SALE&page=1"
+                scroll={false}
+                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  typeFilter === "SALE"
+                    ? "bg-nordic-dark text-white shadow-sm dark:bg-white dark:text-black font-semibold"
+                    : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
+                }`}
+              >
                 Buy
-              </button>
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium text-nordic-muted hover:text-nordic-dark dark:hover:text-white">
+              </Link>
+              <Link
+                href="/?type=RENT&page=1"
+                scroll={false}
+                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  typeFilter === "RENT"
+                    ? "bg-nordic-dark text-white shadow-sm dark:bg-white dark:text-black font-semibold"
+                    : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
+                }`}
+              >
                 Rent
-              </button>
+              </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {regularProperties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-              />
-            ))}
-          </div>
-
-          <div className="mt-12 flex justify-center items-center gap-4">
-            {hasPrevPage ? (
+          {regularProperties.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {regularProperties.map((property) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 bg-white dark:bg-white/5 rounded-2xl border border-dashed border-gray-200 dark:border-white/10 my-8">
+              <span className="material-icons text-5xl text-nordic-muted mb-3">search_off</span>
+              <h3 className="text-lg font-medium text-nordic-dark dark:text-white">No se encontraron propiedades</h3>
+              <p className="text-sm text-nordic-muted mt-1">Intenta cambiar de página o filtro para ver más resultados.</p>
               <Link
-                href={`/?page=${page - 1}`}
-                scroll={false}
-                className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md"
+                href="/?page=1"
+                className="mt-4 inline-block px-6 py-2 bg-nordic-dark text-white text-sm font-medium rounded-lg hover:bg-mosque transition-colors dark:bg-white dark:text-black"
               >
-                Página Anterior
+                Volver al inicio
               </Link>
-            ) : (
-              <button disabled className="px-8 py-3 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-500 font-medium rounded-lg cursor-not-allowed">
-                Página Anterior
-              </button>
-            )}
+            </div>
+          )}
 
+          <div className="mt-12 flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-gray-100 dark:border-white/10">
             <span className="text-nordic-muted text-sm">
-              Página {page}
+              Mostrando <span className="font-medium text-nordic-dark dark:text-white">{regularProperties.length > 0 ? from + 1 : 0}</span> a <span className="font-medium text-nordic-dark dark:text-white">{Math.min(to + 1, totalCount)}</span> de <span className="font-medium text-nordic-dark dark:text-white">{totalCount}</span> propiedades
             </span>
 
-            {hasNextPage ? (
-              <Link
-                href={`/?page=${page + 1}`}
-                scroll={false}
-                className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md"
-              >
-                Siguiente Página
-              </Link>
-            ) : (
-              <button disabled className="px-8 py-3 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-500 font-medium rounded-lg cursor-not-allowed">
-                Siguiente Página
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {hasPrevPage ? (
+                <Link
+                  href={`/?page=${page - 1}${typeParam}`}
+                  scroll={false}
+                  className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
+                >
+                  <span className="material-icons text-base">chevron_left</span> Anterior
+                </Link>
+              ) : (
+                <button disabled className="px-4 py-2 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed flex items-center gap-1">
+                  <span className="material-icons text-base">chevron_left</span> Anterior
+                </button>
+              )}
+
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <Link
+                    key={pageNum}
+                    href={`/?page=${pageNum}${typeParam}`}
+                    scroll={false}
+                    className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
+                      pageNum === page
+                        ? "bg-nordic-dark text-white dark:bg-white dark:text-black shadow-sm font-semibold"
+                        : "bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white"
+                    }`}
+                  >
+                    {pageNum}
+                  </Link>
+                ))}
+              </div>
+
+              {hasNextPage ? (
+                <Link
+                  href={`/?page=${page + 1}${typeParam}`}
+                  scroll={false}
+                  className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
+                >
+                  Siguiente <span className="material-icons text-base">chevron_right</span>
+                </Link>
+              ) : (
+                <button disabled className="px-4 py-2 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed flex items-center gap-1">
+                  Siguiente <span className="material-icons text-base">chevron_right</span>
+                </button>
+              )}
+            </div>
           </div>
         </section>
       </main>

@@ -25,7 +25,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
         </button>
         <div className="absolute bottom-0 inset-x-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
       </div>
-      
+
       <div className="p-6 relative">
         <div className="flex justify-between items-start mb-2">
           <div>
@@ -40,7 +40,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
             ${property.price.toLocaleString()}
           </span>
         </div>
-        
+
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-nordic-dark/5 dark:border-white/10">
           <div className="flex items-center gap-2 text-nordic-muted text-sm dark:text-gray-400">
             <span className="material-icons text-lg">king_bed</span> {property.bedrooms} Beds

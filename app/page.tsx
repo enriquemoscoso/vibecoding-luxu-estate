@@ -2,9 +2,38 @@ import Navbar from "@/components/home/Navbar";
 import HeroSection from "@/components/home/HeroSection";
 import FeaturedCard from "@/components/home/FeaturedCard";
 import PropertyCard from "@/components/home/PropertyCard";
-import { featuredProperties, regularProperties } from "@/data/mockProperties";
+import { supabase } from "@/lib/supabase";
+import Link from "next/link";
+import { Property } from "@/data/mockProperties"; // We reuse the type for now
 
-export default function Home() {
+export default async function Home(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const searchParams = await props.searchParams;
+  const page = searchParams?.page ? parseInt(searchParams.page as string) : 1;
+  const pageSize = 8;
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  // Obtener propiedades destacadas
+  const { data: featuredData } = await supabase
+    .from("properties")
+    .select("*")
+    .eq("isFeatured", true)
+    .limit(2);
+
+  // Obtener propiedades regulares paginadas
+  const { data: regularData, count } = await supabase
+    .from("properties")
+    .select("*", { count: "exact" })
+    .eq("isFeatured", false)
+    .range(from, to)
+    .order("created_at", { ascending: false });
+
+  const featuredProperties = (featuredData || []) as Property[];
+  const regularProperties = (regularData || []) as Property[];
+  const totalCount = count || 0;
+  const hasNextPage = to + 1 < totalCount;
+  const hasPrevPage = page > 1;
+
   return (
     <>
       <Navbar />
@@ -70,10 +99,38 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="mt-12 text-center">
-            <button className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md">
-              Load more properties
-            </button>
+          <div className="mt-12 flex justify-center items-center gap-4">
+            {hasPrevPage ? (
+              <Link
+                href={`/?page=${page - 1}`}
+                scroll={false}
+                className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md"
+              >
+                Página Anterior
+              </Link>
+            ) : (
+              <button disabled className="px-8 py-3 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-500 font-medium rounded-lg cursor-not-allowed">
+                Página Anterior
+              </button>
+            )}
+
+            <span className="text-nordic-muted text-sm">
+              Página {page}
+            </span>
+
+            {hasNextPage ? (
+              <Link
+                href={`/?page=${page + 1}`}
+                scroll={false}
+                className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md"
+              >
+                Siguiente Página
+              </Link>
+            ) : (
+              <button disabled className="px-8 py-3 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-500 font-medium rounded-lg cursor-not-allowed">
+                Siguiente Página
+              </button>
+            )}
           </div>
         </section>
       </main>

@@ -35,7 +35,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
       <div className="p-4 flex flex-col flex-grow">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark dark:text-white">
-            ${property.price.toLocaleString()}
+            ${Number(property.price).toLocaleString()}
             {!isForSale && <span className="text-sm font-normal text-nordic-muted">/mo</span>}
           </h3>
         </div>
@@ -55,7 +55,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
             <span className="material-icons text-sm text-mosque/80">bathtub</span> {property.bathrooms}
           </div>
           <div className="flex items-center gap-1 text-nordic-muted text-xs dark:text-gray-400">
-            <span className="material-icons text-sm text-mosque/80">square_foot</span> {property.area}m²
+            <span className="material-icons text-sm text-mosque/80">square_foot</span> {Number(property.area).toLocaleString()}m²
           </div>
         </div>
       </div>

@@ -12,22 +12,24 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
   const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
 
   return (
-    <Link href={href} className={`block h-full group cursor-pointer ${className}`}>
-      <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 h-full flex flex-col`}>
-        <div className="relative aspect-[4/3] overflow-hidden">
+    <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col relative ${className}`}>
+      <Link href={href} className="absolute inset-0 z-10">
+        <span className="sr-only">Ver detalles de {property.title}</span>
+      </Link>
+      <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={property.imageUrl}
           alt={property.title}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-110"
         />
-        <button className="absolute top-3 right-3 p-2 bg-white/90 dark:bg-black/50 rounded-full hover:bg-mosque hover:text-white transition-colors text-nordic-dark dark:text-gray-300 dark:hover:text-white">
+        <button className="absolute top-3 right-3 p-2 bg-white/90 dark:bg-black/50 rounded-full hover:bg-mosque hover:text-white transition-colors text-nordic-dark dark:text-gray-300 dark:hover:text-white z-20">
           <span className="material-icons text-lg">favorite_border</span>
         </button>
         
         {/* Badge based on listing type */}
         <div 
-          className={`absolute bottom-3 left-3 text-white text-xs font-bold px-2 py-1 rounded ${
+          className={`absolute bottom-3 left-3 text-white text-xs font-bold px-2 py-1 rounded z-20 ${
             isForSale ? 'bg-nordic-dark/90' : 'bg-mosque/90'
           }`}
         >
@@ -35,7 +37,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
         </div>
       </div>
       
-      <div className="p-4 flex flex-col flex-grow">
+      <div className="p-4 flex flex-col flex-grow relative z-20 pointer-events-none">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark dark:text-white">
             ${Number(property.price).toLocaleString()}
@@ -63,6 +65,5 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
         </div>
       </div>
     </article>
-    </Link>
   );
 }

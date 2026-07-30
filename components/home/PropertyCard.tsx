@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Property } from "@/data/mockProperties";
 
 interface PropertyCardProps {
@@ -8,10 +9,12 @@ interface PropertyCardProps {
 
 export default function PropertyCard({ property, className = "" }: PropertyCardProps) {
   const isForSale = property.listingType === "SALE";
+  const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
 
   return (
-    <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] overflow-hidden">
+    <Link href={href} className={`block h-full group cursor-pointer ${className}`}>
+      <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 h-full flex flex-col`}>
+        <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={property.imageUrl}
           alt={property.title}
@@ -60,5 +63,6 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
         </div>
       </div>
     </article>
+    </Link>
   );
 }

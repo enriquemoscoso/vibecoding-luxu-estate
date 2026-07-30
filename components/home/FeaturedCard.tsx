@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Property } from "@/data/mockProperties";
 
 interface FeaturedCardProps {
@@ -6,9 +7,12 @@ interface FeaturedCardProps {
 }
 
 export default function FeaturedCard({ property }: FeaturedCardProps) {
+  const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
+
   return (
-    <div className="group relative rounded-xl overflow-hidden shadow-soft bg-white dark:bg-white/5 cursor-pointer">
-      <div className="aspect-[4/3] w-full overflow-hidden relative">
+    <Link href={href} className="block group cursor-pointer h-full">
+      <div className="relative rounded-xl overflow-hidden shadow-soft bg-white dark:bg-white/5 h-full flex flex-col">
+        <div className="aspect-[4/3] w-full overflow-hidden relative">
         <Image
           src={property.imageUrl}
           alt={property.title}
@@ -53,6 +57,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </Link>
   );
 }

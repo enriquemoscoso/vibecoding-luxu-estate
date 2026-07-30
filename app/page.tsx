@@ -10,6 +10,13 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
   const searchParams = await props.searchParams;
   const page = searchParams?.page ? parseInt(searchParams.page as string) : 1;
   const typeFilter = searchParams?.type as string | undefined;
+  const minPrice = searchParams?.minPrice ? Number(searchParams.minPrice) : undefined;
+  const maxPrice = searchParams?.maxPrice ? Number(searchParams.maxPrice) : undefined;
+  const bedrooms = searchParams?.bedrooms ? Number(searchParams.bedrooms) : undefined;
+  const bathrooms = searchParams?.bathrooms ? Number(searchParams.bathrooms) : undefined;
+  const propertyType = searchParams?.propertyType as string | undefined;
+  const location = searchParams?.location as string | undefined;
+
   const pageSize = 8;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
@@ -21,15 +28,26 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
     .eq("isFeatured", true)
     .limit(2);
 
+  const hasActiveFilters = !!(typeFilter || minPrice || maxPrice || bedrooms || bathrooms || (propertyType && propertyType !== "ANY TYPE") || location);
+
   // Construir consulta para propiedades regulares paginadas
   let query = supabase
     .from("properties")
-    .select("*", { count: "exact" })
-    .eq("isFeatured", false);
+    .select("*", { count: "exact" });
+
+  if (!hasActiveFilters) {
+    query = query.eq("isFeatured", false);
+  }
 
   if (typeFilter === "SALE" || typeFilter === "RENT") {
     query = query.eq("listingType", typeFilter);
   }
+  if (minPrice) query = query.gte("price", minPrice);
+  if (maxPrice) query = query.lte("price", maxPrice);
+  if (bedrooms) query = query.gte("bedrooms", bedrooms);
+  if (bathrooms) query = query.gte("bathrooms", bathrooms);
+  if (propertyType && propertyType !== "ANY TYPE") query = query.eq("propertyType", propertyType);
+  if (location) query = query.ilike("location", `%${location}%`);
 
   const { data: regularData, count } = await query
     .range(from, to)
@@ -41,7 +59,24 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const hasNextPage = page < totalPages;
   const hasPrevPage = page > 1;
-  const typeParam = typeFilter ? `&type=${typeFilter}` : "";
+
+  // Build current query params to preserve them during pagination
+  const buildPageUrl = (pageNum: number) => {
+    const params = new URLSearchParams();
+    if (searchParams) {
+      Object.entries(searchParams).forEach(([key, val]) => {
+        if (val) {
+          if (Array.isArray(val)) {
+            val.forEach((v) => params.append(key, v));
+          } else {
+            params.set(key, val as string);
+          }
+        }
+      });
+    }
+    params.set("page", pageNum.toString());
+    return `/?${params.toString()}`;
+  };
 
   return (
     <>
@@ -50,30 +85,32 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <HeroSection />
 
-        <section className="mb-16">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-light text-nordic-dark dark:text-white">
-                Featured Collections
-              </h2>
-              <p className="text-nordic-muted mt-1 text-sm">
-                Curated properties for the discerning eye.
-              </p>
+        {!hasActiveFilters && featuredProperties.length > 0 && (
+          <section className="mb-16">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <h2 className="text-2xl font-light text-nordic-dark dark:text-white">
+                  Featured Collections
+                </h2>
+                <p className="text-nordic-muted mt-1 text-sm">
+                  Curated properties for the discerning eye.
+                </p>
+              </div>
+              <a
+                href="#"
+                className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity"
+              >
+                View all <span className="material-icons text-sm">arrow_forward</span>
+              </a>
             </div>
-            <a
-              href="#"
-              className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity"
-            >
-              View all <span className="material-icons text-sm">arrow_forward</span>
-            </a>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {featuredProperties.map((property) => (
-              <FeaturedCard key={property.id} property={property} />
-            ))}
-          </div>
-        </section>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {featuredProperties.map((property) => (
+                <FeaturedCard key={property.id} property={property} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section>
           <div className="flex items-end justify-between mb-8">
@@ -154,7 +191,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
             <div className="flex items-center gap-2">
               {hasPrevPage ? (
                 <Link
-                  href={`/?page=${page - 1}${typeParam}`}
+                  href={buildPageUrl(page - 1)}
                   scroll={false}
                   className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
                 >
@@ -170,7 +207,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
                   <Link
                     key={pageNum}
-                    href={`/?page=${pageNum}${typeParam}`}
+                    href={buildPageUrl(pageNum)}
                     scroll={false}
                     className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
                       pageNum === page
@@ -185,7 +222,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
 
               {hasNextPage ? (
                 <Link
-                  href={`/?page=${page + 1}${typeParam}`}
+                  href={buildPageUrl(page + 1)}
                   scroll={false}
                   className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
                 >

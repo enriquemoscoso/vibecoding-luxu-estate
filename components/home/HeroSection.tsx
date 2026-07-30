@@ -1,4 +1,32 @@
+"use client";
+
+import { useState } from "react";
+import FilterModal from "./FilterModal";
+import { useRouter, useSearchParams } from "next/navigation";
+
 export default function HeroSection() {
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [mainSearch, setMainSearch] = useState(searchParams?.get("location") || "");
+
+  const handleMainSearch = () => {
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("page", "1");
+    if (mainSearch) {
+      params.set("location", mainSearch);
+    } else {
+      params.delete("location");
+    }
+    router.push(`/?${params.toString()}`, { scroll: false });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleMainSearch();
+    }
+  };
+
   return (
     <section className="py-12 md:py-16">
       <div className="max-w-3xl mx-auto text-center space-y-8">
@@ -21,8 +49,14 @@ export default function HeroSection() {
             className="block w-full pl-12 pr-4 py-4 rounded-xl border-none bg-white dark:bg-white/5 text-nordic-dark dark:text-white shadow-soft placeholder-nordic-muted/60 focus:ring-2 focus:ring-mosque focus:bg-white dark:focus:bg-white/10 transition-all text-lg"
             placeholder="Search by city, neighborhood, or address..."
             type="text"
+            value={mainSearch}
+            onChange={(e) => setMainSearch(e.target.value)}
+            onKeyDown={handleKeyDown}
           />
-          <button className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20">
+          <button 
+            onClick={handleMainSearch}
+            className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20"
+          >
             Search
           </button>
         </div>
@@ -46,11 +80,15 @@ export default function HeroSection() {
           
           <div className="w-px h-6 bg-nordic-dark/10 mx-2"></div>
           
-          <button className="whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full text-nordic-dark dark:text-white font-medium text-sm hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+          <button 
+            onClick={() => setIsFilterModalOpen(true)}
+            className="whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full text-nordic-dark dark:text-white font-medium text-sm hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
             <span className="material-icons text-base">tune</span> Filters
           </button>
         </div>
       </div>
+      <FilterModal isOpen={isFilterModalOpen} onClose={() => setIsFilterModalOpen(false)} />
     </section>
   );
 }

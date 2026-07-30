@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "buy": "Buy",
+    "rent": "Rent",
+    "sell": "Sell",
+    "saved_homes": "Saved Homes"
+  },
+  "hero": {
+    "title_find": "Find your",
+    "title_sanctuary": "sanctuary",
+    "search_placeholder": "Search by city, neighborhood, or address...",
+    "search_button": "Search",
+    "filter_all": "All",
+    "filter_house": "House",
+    "filter_apartment": "Apartment",
+    "filter_villa": "Villa",
+    "filter_penthouse": "Penthouse",
+    "filters": "Filters"
+  },
+  "home": {
+    "featured_collections": "Featured Collections",
+    "featured_subtitle": "Curated properties for the discerning eye.",
+    "view_all": "View all",
+    "new_in_market": "New in Market",
+    "new_subtitle": "Fresh opportunities added this week.",
+    "showing_properties": "Showing {start} to {end} of {total} properties",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "property": {
+    "beds": "Beds",
+    "baths": "Baths",
+    "for_sale": "FOR SALE",
+    "for_rent": "FOR RENT",
+    "exclusive": "Exclusive",
+    "new_arrival": "New Arrival"
+  },
+  "filters": {
+    "title": "Filters",
+    "listing_type": "Listing Type",
+    "buy": "Buy",
+    "rent": "Rent",
+    "property_type": "Property Type",
+    "price_range": "Price Range",
+    "rooms": "Rooms",
+    "any": "Any",
+    "apply": "Apply Filters",
+    "clear": "Clear All",
+    "location": "Location",
+    "location_placeholder": "City, neighborhood or address...",
+    "min_price": "Min Price",
+    "max_price": "Max Price",
+    "any_type": "Any Type",
+    "house": "House",
+    "apartment": "Apartment",
+    "villa": "Villa",
+    "penthouse": "Penthouse",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "amenities": "Amenities & Features",
+    "pool": "Pool",
+    "gym": "Gym",
+    "parking": "Parking",
+    "ac": "Air Cond.",
+    "wifi": "Wi-Fi",
+    "patio": "Patio / Terrace"
+  }
+}

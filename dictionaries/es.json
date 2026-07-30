@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "buy": "Comprar",
+    "rent": "Rentar",
+    "sell": "Vender",
+    "saved_homes": "Guardados"
+  },
+  "hero": {
+    "title_find": "Encuentra tu",
+    "title_sanctuary": "santuario",
+    "search_placeholder": "Busca por ciudad, barrio o dirección...",
+    "search_button": "Buscar",
+    "filter_all": "Todos",
+    "filter_house": "Casa",
+    "filter_apartment": "Depa",
+    "filter_villa": "Villa",
+    "filter_penthouse": "Penthouse",
+    "filters": "Filtros"
+  },
+  "home": {
+    "featured_collections": "Colecciones Destacadas",
+    "featured_subtitle": "Propiedades curadas para el ojo exigente.",
+    "view_all": "Ver todas",
+    "new_in_market": "Nuevas en el Mercado",
+    "new_subtitle": "Nuevas oportunidades añadidas esta semana.",
+    "showing_properties": "Mostrando {start} a {end} de {total} propiedades",
+    "prev": "Anterior",
+    "next": "Siguiente"
+  },
+  "property": {
+    "beds": "Camas",
+    "baths": "Baños",
+    "for_sale": "EN VENTA",
+    "for_rent": "EN RENTA",
+    "exclusive": "Exclusivo",
+    "new_arrival": "Nuevo"
+  },
+  "filters": {
+    "title": "Filtros",
+    "listing_type": "Tipo de Operación",
+    "buy": "Comprar",
+    "rent": "Rentar",
+    "property_type": "Tipo de Propiedad",
+    "price_range": "Rango de Precio",
+    "rooms": "Habitaciones",
+    "any": "Cualquiera",
+    "apply": "Aplicar Filtros",
+    "clear": "Limpiar Todo",
+    "location": "Ubicación",
+    "location_placeholder": "Ciudad, colonia o dirección...",
+    "min_price": "Precio Mínimo",
+    "max_price": "Precio Máximo",
+    "any_type": "Cualquier Tipo",
+    "house": "Casa",
+    "apartment": "Departamento",
+    "villa": "Villa",
+    "penthouse": "Penthouse",
+    "bedrooms": "Recámaras",
+    "bathrooms": "Baños",
+    "amenities": "Amenidades y Características",
+    "pool": "Alberca",
+    "gym": "Gimnasio",
+    "parking": "Estacionamiento",
+    "ac": "Aire Acond.",
+    "wifi": "Internet",
+    "patio": "Patio / Terraza"
+  }
+}

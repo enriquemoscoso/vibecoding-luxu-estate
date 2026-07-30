@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Property } from "@/data/mockProperties";
+import { useTranslation } from "@/components/providers/LanguageProvider";
 
 interface PropertyCardProps {
   property: Property;
@@ -8,6 +11,7 @@ interface PropertyCardProps {
 }
 
 export default function PropertyCard({ property, className = "" }: PropertyCardProps) {
+  const { t } = useTranslation();
   const isForSale = property.listingType === "SALE";
   const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
 
@@ -33,7 +37,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
             isForSale ? 'bg-nordic-dark/90' : 'bg-mosque/90'
           }`}
         >
-          FOR {isForSale ? 'SALE' : 'RENT'}
+          {isForSale ? t("property.for_sale") : t("property.for_rent")}
         </div>
       </div>
       

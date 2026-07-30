@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "buy": "Acheter",
+    "rent": "Louer",
+    "sell": "Vendre",
+    "saved_homes": "Favoris"
+  },
+  "hero": {
+    "title_find": "Trouvez votre",
+    "title_sanctuary": "sanctuaire",
+    "search_placeholder": "Rechercher par ville, quartier ou adresse...",
+    "search_button": "Rechercher",
+    "filter_all": "Tout",
+    "filter_house": "Maison",
+    "filter_apartment": "Appartement",
+    "filter_villa": "Villa",
+    "filter_penthouse": "Penthouse",
+    "filters": "Filtres"
+  },
+  "home": {
+    "featured_collections": "Collections en vedette",
+    "featured_subtitle": "Propriétés sélectionnées pour l'œil exigeant.",
+    "view_all": "Voir tout",
+    "new_in_market": "Nouveau sur le marché",
+    "new_subtitle": "Nouvelles opportunités ajoutées cette semaine.",
+    "showing_properties": "Affichage de {start} à {end} sur {total} propriétés",
+    "prev": "Précédent",
+    "next": "Suivant"
+  },
+  "property": {
+    "beds": "Lits",
+    "baths": "Bains",
+    "for_sale": "À VENDRE",
+    "for_rent": "À LOUER",
+    "exclusive": "Exclusif",
+    "new_arrival": "Nouveau"
+  },
+  "filters": {
+    "title": "Filtres",
+    "listing_type": "Type d'annonce",
+    "buy": "Acheter",
+    "rent": "Louer",
+    "property_type": "Type de propriété",
+    "price_range": "Fourchette de prix",
+    "rooms": "Pièces",
+    "any": "Tous",
+    "apply": "Appliquer",
+    "clear": "Effacer",
+    "location": "Emplacement",
+    "location_placeholder": "Ville, quartier ou adresse...",
+    "min_price": "Prix Min",
+    "max_price": "Prix Max",
+    "any_type": "Tout Type",
+    "house": "Maison",
+    "apartment": "Appartement",
+    "villa": "Villa",
+    "penthouse": "Penthouse",
+    "bedrooms": "Chambres",
+    "bathrooms": "Salles de bain",
+    "amenities": "Commodités et caractéristiques",
+    "pool": "Piscine",
+    "gym": "Gym",
+    "parking": "Parking",
+    "ac": "Climatisation",
+    "wifi": "Wi-Fi",
+    "patio": "Patio / Terrasse"
+  }
+}

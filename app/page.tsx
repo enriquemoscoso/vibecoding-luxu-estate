@@ -5,6 +5,8 @@ import PropertyCard from "@/components/home/PropertyCard";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { Property } from "@/data/mockProperties"; // We reuse the type for now
+import { cookies } from "next/headers";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export default async function Home(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const searchParams = await props.searchParams;
@@ -20,6 +22,23 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
   const pageSize = 8;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
+
+  // i18n
+  const cookieStore = await cookies();
+  const locale = cookieStore.get("NEXT_LOCALE")?.value || "es";
+  const dictionary = await getDictionary(locale);
+  const t = (key: string): string => {
+    const keys = key.split(".");
+    let value = dictionary;
+    for (const k of keys) {
+      if (value && typeof value === "object" && k in value) {
+        value = value[k];
+      } else {
+        return key;
+      }
+    }
+    return value as unknown as string;
+  };
 
   // Obtener propiedades destacadas
   const { data: featuredData } = await supabase
@@ -90,17 +109,17 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
             <div className="flex items-end justify-between mb-8">
               <div>
                 <h2 className="text-2xl font-light text-nordic-dark dark:text-white">
-                  Featured Collections
+                  {t("home.featured_collections")}
                 </h2>
                 <p className="text-nordic-muted mt-1 text-sm">
-                  Curated properties for the discerning eye.
+                  {t("home.featured_subtitle")}
                 </p>
               </div>
               <a
                 href="#"
                 className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity"
               >
-                View all <span className="material-icons text-sm">arrow_forward</span>
+                {t("home.view_all")} <span className="material-icons text-sm">arrow_forward</span>
               </a>
             </div>
 
@@ -116,10 +135,10 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
           <div className="flex items-end justify-between mb-8">
             <div>
               <h2 className="text-2xl font-light text-nordic-dark dark:text-white">
-                New in Market
+                {t("home.new_in_market")}
               </h2>
               <p className="text-nordic-muted mt-1 text-sm">
-                Fresh opportunities added this week.
+                {t("home.new_subtitle")}
               </p>
             </div>
 
@@ -133,7 +152,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                     : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
                 }`}
               >
-                All
+                {t("hero.filter_all")}
               </Link>
               <Link
                 href="/?type=SALE&page=1"
@@ -144,7 +163,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                     : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
                 }`}
               >
-                Buy
+                {t("nav.buy")}
               </Link>
               <Link
                 href="/?type=RENT&page=1"
@@ -155,7 +174,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                     : "text-nordic-muted hover:text-nordic-dark dark:hover:text-white"
                 }`}
               >
-                Rent
+                {t("nav.rent")}
               </Link>
             </div>
           </div>
@@ -185,7 +204,10 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
 
           <div className="mt-12 flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-gray-100 dark:border-white/10">
             <span className="text-nordic-muted text-sm">
-              Mostrando <span className="font-medium text-nordic-dark dark:text-white">{regularProperties.length > 0 ? from + 1 : 0}</span> a <span className="font-medium text-nordic-dark dark:text-white">{Math.min(to + 1, totalCount)}</span> de <span className="font-medium text-nordic-dark dark:text-white">{totalCount}</span> propiedades
+              {t("home.showing_properties")
+                .replace("{start}", String(regularProperties.length > 0 ? from + 1 : 0))
+                .replace("{end}", String(Math.min(to + 1, totalCount)))
+                .replace("{total}", String(totalCount))}
             </span>
 
             <div className="flex items-center gap-2">
@@ -195,11 +217,11 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                   scroll={false}
                   className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
                 >
-                  <span className="material-icons text-base">chevron_left</span> Anterior
+                  <span className="material-icons text-base">chevron_left</span> {t("home.prev")}
                 </Link>
               ) : (
                 <button disabled className="px-4 py-2 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed flex items-center gap-1">
-                  <span className="material-icons text-base">chevron_left</span> Anterior
+                  <span className="material-icons text-base">chevron_left</span> {t("home.prev")}
                 </button>
               )}
 
@@ -226,11 +248,11 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
                   scroll={false}
                   className="px-4 py-2 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1 hover:shadow-sm"
                 >
-                  Siguiente <span className="material-icons text-base">chevron_right</span>
+                  {t("home.next")} <span className="material-icons text-base">chevron_right</span>
                 </Link>
               ) : (
                 <button disabled className="px-4 py-2 bg-gray-100 dark:bg-white/5 border border-transparent text-gray-400 dark:text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed flex items-center gap-1">
-                  Siguiente <span className="material-icons text-base">chevron_right</span>
+                  {t("home.next")} <span className="material-icons text-base">chevron_right</span>
                 </button>
               )}
             </div>

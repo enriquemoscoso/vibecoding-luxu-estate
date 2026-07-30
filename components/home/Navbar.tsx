@@ -3,11 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import LanguageSelector from "@/components/ui/LanguageSelector";
+import { useTranslation } from "@/components/providers/LanguageProvider";
 
 export default function Navbar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentType = searchParams?.get("type");
+  const { t } = useTranslation();
 
   const handleTypeFilter = (e: React.MouseEvent<HTMLAnchorElement>, type: string) => {
     e.preventDefault();
@@ -44,7 +47,7 @@ export default function Navbar() {
                   : "text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20"
               }`}
             >
-              Buy
+              {t("nav.buy")}
             </a>
             <a 
               href="#"
@@ -55,17 +58,18 @@ export default function Navbar() {
                   : "text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20"
               }`}
             >
-              Rent
+              {t("nav.rent")}
             </a>
             <a href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
-              Sell
+              {t("nav.sell")}
             </a>
             <a href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
-              Saved Homes
+              {t("nav.saved_homes")}
             </a>
           </div>
 
           <div className="flex items-center space-x-6">
+            <LanguageSelector />
             <button className="text-nordic-dark hover:text-mosque dark:text-gray-400 dark:hover:text-white transition-colors">
               <span className="material-icons">search</span>
             </button>
@@ -90,10 +94,10 @@ export default function Navbar() {
       {/* Mobile Menu (Hidden by default based on html) */}
       <div className="md:hidden border-t border-nordic-dark/5 bg-background-light dark:bg-background-dark overflow-hidden h-0 transition-all duration-300">
         <div className="px-4 py-2 space-y-1">
-          <Link href="/" className="block px-3 py-2 rounded-md text-base font-medium text-mosque bg-mosque/10">Buy</Link>
-          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">Rent</Link>
-          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">Sell</Link>
-          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">Saved Homes</Link>
+          <Link href="/" className="block px-3 py-2 rounded-md text-base font-medium text-mosque bg-mosque/10">{t("nav.buy")}</Link>
+          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">{t("nav.rent")}</Link>
+          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">{t("nav.sell")}</Link>
+          <Link href="#" className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark dark:text-white hover:bg-black/5 dark:hover:bg-white/5">{t("nav.saved_homes")}</Link>
         </div>
       </div>
     </nav>

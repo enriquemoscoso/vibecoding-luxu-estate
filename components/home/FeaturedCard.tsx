@@ -1,12 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Property } from "@/data/mockProperties";
+import { useTranslation } from "@/components/providers/LanguageProvider";
 
 interface FeaturedCardProps {
   property: Property;
 }
 
 export default function FeaturedCard({ property }: FeaturedCardProps) {
+  const { t } = useTranslation();
   const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
 
   return (
@@ -49,10 +53,10 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
 
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-nordic-dark/5 dark:border-white/10">
           <div className="flex items-center gap-2 text-nordic-muted text-sm dark:text-gray-400">
-            <span className="material-icons text-lg">king_bed</span> {property.bedrooms} Beds
+            <span className="material-icons text-lg">king_bed</span> {property.bedrooms} {t("property.beds")}
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm dark:text-gray-400">
-            <span className="material-icons text-lg">bathtub</span> {property.bathrooms} Baths
+            <span className="material-icons text-lg">bathtub</span> {property.bathrooms} {t("property.baths")}
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm dark:text-gray-400">
             <span className="material-icons text-lg">square_foot</span> {property.area.toLocaleString()} m²

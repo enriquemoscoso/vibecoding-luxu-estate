@@ -1,7 +1,26 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function Navbar() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentType = searchParams?.get("type");
+
+  const handleTypeFilter = (e: React.MouseEvent<HTMLAnchorElement>, type: string) => {
+    e.preventDefault();
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("page", "1");
+    if (type) {
+      params.set("type", type);
+    } else {
+      params.delete("type");
+    }
+    router.push(`/?${params.toString()}`, { scroll: false });
+  };
+
   return (
     <nav className="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-nordic-dark/10 dark:border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -16,18 +35,34 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">
-            <Link href="/" className="text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1">
+            <a 
+              href="#"
+              onClick={(e) => handleTypeFilter(e, "SALE")}
+              className={`font-medium text-sm px-1 py-1 transition-all ${
+                currentType === "SALE"
+                  ? "text-mosque border-b-2 border-mosque"
+                  : "text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20"
+              }`}
+            >
               Buy
-            </Link>
-            <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
+            </a>
+            <a 
+              href="#"
+              onClick={(e) => handleTypeFilter(e, "RENT")}
+              className={`font-medium text-sm px-1 py-1 transition-all ${
+                currentType === "RENT"
+                  ? "text-mosque border-b-2 border-mosque"
+                  : "text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20"
+              }`}
+            >
               Rent
-            </Link>
-            <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
+            </a>
+            <a href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
               Sell
-            </Link>
-            <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
+            </a>
+            <a href="#" className="text-nordic-dark/70 hover:text-nordic-dark dark:text-white/70 dark:hover:text-white font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 dark:hover:border-white/20 px-1 py-1 transition-all">
               Saved Homes
-            </Link>
+            </a>
           </div>
 
           <div className="flex items-center space-x-6">

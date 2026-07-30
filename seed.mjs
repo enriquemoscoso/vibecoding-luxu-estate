@@ -522,11 +522,10 @@ const regularProperties = [
   }
 ];
 
-const allProperties = [...featuredProperties, ...regularProperties];
-
 async function seed() {
-  for (const p of allProperties) {
-    const { error } = await supabase.from('properties').upsert({
+  const { data: insertedFeatured, error: featuredError } = await supabase
+    .from('properties')
+    .insert(featuredProperties.map(p => ({
       id: p.id,
       title: p.title,
       location: p.location,
@@ -538,17 +537,42 @@ async function seed() {
       bathrooms: p.bathrooms,
       area: p.area,
       imageUrl: p.imageUrl,
-      slug: p.slug,
-      images: p.images,
       isFeatured: p.isFeatured || false,
       featuredBadge: p.featuredBadge || null,
       isNew: p.isNew || false
-    });
-    if (error) {
-      console.error("Error inserting", p.id, error);
-    } else {
-      console.log("Inserted", p.id);
-    }
+    })))
+    .select();
+
+  if (featuredError) {
+    console.error('Error inserting featured properties:', featuredError);
+  } else {
+    console.log('Inserted featured properties');
+  }
+
+  const { data: insertedRegular, error: regularError } = await supabase
+    .from('properties')
+    .insert(regularProperties.map(p => ({
+      id: p.id,
+      title: p.title,
+      location: p.location,
+      address: p.address || null,
+      price: p.price,
+      listingType: p.listingType,
+      propertyType: p.propertyType,
+      bedrooms: p.bedrooms,
+      bathrooms: p.bathrooms,
+      area: p.area,
+      imageUrl: p.imageUrl,
+      isFeatured: p.isFeatured || false,
+      featuredBadge: p.featuredBadge || null,
+      isNew: p.isNew || false
+    })))
+    .select();
+
+  if (regularError) {
+    console.error('Error inserting regular properties:', regularError);
+  } else {
+    console.log('Inserted regular properties');
   }
   console.log("Done");
 }

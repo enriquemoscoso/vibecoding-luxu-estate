@@ -10,6 +10,17 @@ export default function HeroSection() {
   const searchParams = useSearchParams();
   const [mainSearch, setMainSearch] = useState(searchParams?.get("location") || "");
 
+  const handleQuickFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("page", "1");
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+    router.push(`/?${params.toString()}`, { scroll: false });
+  };
+
   const handleMainSearch = () => {
     const params = new URLSearchParams(searchParams?.toString() || "");
     params.set("page", "1");
@@ -62,21 +73,29 @@ export default function HeroSection() {
         </div>
 
         <div className="flex items-center justify-center gap-3 overflow-x-auto hide-scroll py-2 px-4 -mx-4">
-          <button className="whitespace-nowrap px-5 py-2 rounded-full bg-nordic-dark text-white text-sm font-medium shadow-lg shadow-nordic-dark/10 transition-transform hover:-translate-y-0.5">
+          <button 
+            onClick={() => handleQuickFilter("propertyType", "")}
+            className={`whitespace-nowrap px-5 py-2 rounded-full text-sm font-medium transition-all ${
+              !searchParams?.get("propertyType") || searchParams?.get("propertyType") === "Any Type"
+                ? "bg-nordic-dark text-white shadow-lg shadow-nordic-dark/10 hover:-translate-y-0.5" 
+                : "bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white hover:bg-mosque/5"
+            }`}
+          >
             All
           </button>
-          <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white text-sm font-medium transition-all hover:bg-mosque/5">
-            House
-          </button>
-          <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white text-sm font-medium transition-all hover:bg-mosque/5">
-            Apartment
-          </button>
-          <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white text-sm font-medium transition-all hover:bg-mosque/5">
-            Villa
-          </button>
-          <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white text-sm font-medium transition-all hover:bg-mosque/5">
-            Penthouse
-          </button>
+          {["House", "Apartment", "Villa", "Penthouse"].map((type) => (
+            <button 
+              key={type}
+              onClick={() => handleQuickFilter("propertyType", type.toUpperCase())}
+              className={`whitespace-nowrap px-5 py-2 rounded-full text-sm font-medium transition-all ${
+                searchParams?.get("propertyType") === type.toUpperCase()
+                  ? "bg-nordic-dark text-white shadow-lg shadow-nordic-dark/10 hover:-translate-y-0.5" 
+                  : "bg-white dark:bg-white/5 border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 dark:hover:text-white hover:bg-mosque/5"
+              }`}
+            >
+              {type}
+            </button>
+          ))}
           
           <div className="w-px h-6 bg-nordic-dark/10 mx-2"></div>
           

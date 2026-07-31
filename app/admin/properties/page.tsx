@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Image from "next/image";
 import Link from "next/link";
+import PropertySearch from "@/components/admin/PropertySearch";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { cookies } from "next/headers";
 
@@ -16,6 +17,7 @@ export default async function AdminPropertiesPage(props: {
 
   const searchParams = await props.searchParams;
   const page = typeof searchParams?.page === 'string' ? parseInt(searchParams.page, 10) : 1;
+  const query = typeof searchParams?.query === 'string' ? searchParams.query : "";
   const limit = 10;
   const offset = (page - 1) * limit;
 
@@ -25,11 +27,16 @@ export default async function AdminPropertiesPage(props: {
     .select("*", { count: "exact", head: true });
 
   // Fetch properties for the current page
-  const { data: properties, error: propsError, count } = await supabase
+  let supabaseQuery = supabase
     .from("properties")
     .select("*", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order("created_at", { ascending: false });
+
+  if (query) {
+    supabaseQuery = supabaseQuery.or(`title.ilike.%${query}%,address.ilike.%${query}%`);
+  }
+
+  const { data: properties, error: propsError, count } = await supabaseQuery.range(offset, offset + limit - 1);
 
   if (propsError) console.error("propsError:", propsError);
 
@@ -45,9 +52,7 @@ export default async function AdminPropertiesPage(props: {
           <p className="text-gray-500 dark:text-gray-400 mt-1">{t.manage_portfolio || "Manage your portfolio and track performance."}</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="bg-white dark:bg-[#152e2a] border border-gray-200 dark:border-primary/30 text-nordic dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-primary/10 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm inline-flex items-center gap-2">
-            <span className="material-symbols-outlined text-base">filter_list</span> {t.filter || "Filter"}
-          </button>
+          <PropertySearch placeholder={t.search_properties || "Buscar propiedad..."} />
           <button className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md shadow-primary/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
             <span className="material-symbols-outlined text-base">add</span> {t.add_property || "Add New Property"}
           </button>

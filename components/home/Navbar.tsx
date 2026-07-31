@@ -5,12 +5,35 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import { useTranslation } from "@/components/providers/LanguageProvider";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { User } from "@supabase/supabase-js";
 
 export default function Navbar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentType = searchParams?.get("type");
   const { t } = useTranslation();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user || null);
+    };
+    
+    fetchUser();
+    
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user || null);
+      }
+    );
+    
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleTypeFilter = (e: React.MouseEvent<HTMLAnchorElement>, type: string) => {
     e.preventDefault();
@@ -77,16 +100,48 @@ export default function Navbar() {
               <span className="material-icons">notifications_none</span>
               <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light dark:border-background-dark"></span>
             </button>
-            <button className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 dark:border-white/10 ml-2">
-              <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all relative">
-                <Image
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAWhQZ663Bd08kmzjbOPmUk4UIxYooNONShMEFXLR-DtmVi6Oz-TiaY77SPwFk7g0OobkeZEOMvt6v29mSOD0Xm2g95WbBG3ZjWXmiABOUwGU0LOySRfVDo-JTXQ0-gtwjWxbmue0qDm91m-zEOEZwAW6iRFB1qC1bAU-wkjxm67Sbztq8w7srHkFT9bVEC86qG-FzhOBTomhAurNRmx9l8Yfqabk328NfdKuVLckgCdaPsNFE3yN65MeoRi05GA_gXIMwG4YDIeA"
-                  alt="Profile"
-                  fill
-                  className="object-cover"
-                />
+            {user ? (
+              <div className="flex flex-col items-end justify-center pl-4 border-l border-nordic-dark/10 dark:border-white/10 ml-2 gap-1 py-1">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold text-mosque dark:text-[#D9ECC8]">
+                    {user.user_metadata?.full_name || user.email?.split('@')[0] || "Usuario"}
+                  </span>
+                  <div className="w-9 h-9 rounded-full bg-mosque dark:bg-[#D9ECC8] text-white dark:text-nordic-dark flex items-center justify-center shadow-sm overflow-hidden shrink-0 relative">
+                    {user.user_metadata?.avatar_url ? (
+                      <img
+                        src={user.user_metadata.avatar_url}
+                        alt="Profile"
+                        className="w-full h-full object-cover relative z-10"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    ) : null}
+                    <span className="material-icons text-xl absolute">person</span>
+                  </div>
+                </div>
+                <button
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    router.refresh();
+                  }}
+                  className="flex items-center gap-1 text-xs text-nordic-dark/70 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors mr-1"
+                >
+                  <span className="material-icons text-[14px]">logout</span>
+                  Salir
+                </button>
               </div>
-            </button>
+            ) : (
+              <div className="pl-2 border-l border-nordic-dark/10 dark:border-white/10 ml-2">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center justify-center px-4 py-1.5 text-sm font-medium text-white bg-mosque hover:bg-mosque/90 rounded-lg transition-colors"
+                >
+                  Iniciar sesión
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

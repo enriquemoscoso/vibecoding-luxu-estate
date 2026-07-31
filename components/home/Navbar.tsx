@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import { useTranslation } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
+const supabase = createClient();
 import { User } from "@supabase/supabase-js";
 
 export default function Navbar() {

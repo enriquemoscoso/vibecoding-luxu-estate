@@ -2,7 +2,7 @@ import Navbar from "@/components/home/Navbar";
 import HeroSection from "@/components/home/HeroSection";
 import FeaturedCard from "@/components/home/FeaturedCard";
 import PropertyCard from "@/components/home/PropertyCard";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Property } from "@/data/mockProperties"; // We reuse the type for now
 import { cookies } from "next/headers";
@@ -39,6 +39,8 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
     }
     return value as unknown as string;
   };
+
+  const supabase = await createClient();
 
   // Obtener propiedades destacadas
   const { data: featuredData } = await supabase

@@ -1,9 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import Image from "next/image";
+import Link from "next/link";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { cookies } from "next/headers";
 
-export default async function AdminPropertiesPage() {
+export default async function AdminPropertiesPage(props: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const supabase = await createClient();
 
   const cookieStore = await cookies();
@@ -11,14 +14,27 @@ export default async function AdminPropertiesPage() {
   const dictionary = await getDictionary(locale);
   const t = dictionary.admin || {};
 
-  // Fetch properties
-  const { data: properties, error: propsError } = await supabase
+  const searchParams = await props.searchParams;
+  const page = typeof searchParams?.page === 'string' ? parseInt(searchParams.page, 10) : 1;
+  const limit = 10;
+  const offset = (page - 1) * limit;
+
+  // Fetch total count for stats, we could also do it with the same query but let's do a separate count for the total active properties stat
+  const { count: totalListings } = await supabase
     .from("properties")
-    .select("*")
+    .select("*", { count: "exact", head: true });
+
+  // Fetch properties for the current page
+  const { data: properties, error: propsError, count } = await supabase
+    .from("properties")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(50);
+    .range(offset, offset + limit - 1);
 
   if (propsError) console.error("propsError:", propsError);
+
+  const totalCount = count || 0;
+  const totalPages = Math.ceil(totalCount / limit);
 
   return (
     <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -43,7 +59,7 @@ export default async function AdminPropertiesPage() {
         <div className="bg-white dark:bg-[#152e2a] p-5 rounded-xl border border-primary/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.total_listings || "Total Listings"}</p>
-            <p className="text-2xl font-bold text-nordic dark:text-white mt-1">{properties?.length || 0}</p>
+            <p className="text-2xl font-bold text-nordic dark:text-white mt-1">{totalListings || 0}</p>
           </div>
           <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
             <span className="material-symbols-outlined">apartment</span>
@@ -52,7 +68,7 @@ export default async function AdminPropertiesPage() {
         <div className="bg-white dark:bg-[#152e2a] p-5 rounded-xl border border-primary/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.active_properties || "Active Properties"}</p>
-            <p className="text-2xl font-bold text-nordic dark:text-white mt-1">{properties?.length || 0}</p>
+            <p className="text-2xl font-bold text-nordic dark:text-white mt-1">{totalListings || 0}</p>
           </div>
           <div className="h-10 w-10 rounded-full bg-hint-green flex items-center justify-center text-primary">
             <span className="material-symbols-outlined">check_circle</span>
@@ -132,6 +148,54 @@ export default async function AdminPropertiesPage() {
         {(!properties || properties.length === 0) && (
           <div className="px-6 py-12 text-center text-gray-500">
             {t.no_properties || "No properties found"}
+          </div>
+        )}
+
+        {/* Pagination Controls */}
+        {totalCount > limit && (
+          <div className="px-6 py-4 border-t border-gray-100 dark:border-primary/10 flex items-center justify-between bg-gray-50/50 dark:bg-primary/5">
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              {t.showing || "Showing"} <span className="font-medium">{offset + 1}</span> - <span className="font-medium">{Math.min(offset + limit, totalCount)}</span> {t.of || "of"} <span className="font-medium">{totalCount}</span> {t.results || "results"}
+            </div>
+            <div className="flex gap-2">
+              <Link 
+                href={`/admin/properties?page=${page - 1}`}
+                className={`px-3 py-1.5 text-sm font-medium rounded-lg border transition-colors ${page <= 1 ? 'pointer-events-none opacity-50 border-gray-200 text-gray-400' : 'bg-white dark:bg-transparent border-gray-200 text-nordic hover:bg-gray-100 dark:border-primary/30 dark:text-gray-300 dark:hover:bg-primary/20 shadow-sm'}`}
+                aria-disabled={page <= 1}
+              >
+                {t.previous || "Previous"}
+              </Link>
+              <div className="hidden sm:flex items-center gap-1 px-2">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  // Logic to show pages around current page
+                  let pageNum = i + 1;
+                  if (totalPages > 5) {
+                    if (page > 3 && page < totalPages - 1) {
+                      pageNum = page - 2 + i;
+                    } else if (page >= totalPages - 1) {
+                      pageNum = totalPages - 4 + i;
+                    }
+                  }
+                  
+                  return (
+                    <Link
+                      key={pageNum}
+                      href={`/admin/properties?page=${pageNum}`}
+                      className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${page === pageNum ? 'bg-primary text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-primary/20'}`}
+                    >
+                      {pageNum}
+                    </Link>
+                  );
+                })}
+              </div>
+              <Link 
+                href={`/admin/properties?page=${page + 1}`}
+                className={`px-3 py-1.5 text-sm font-medium rounded-lg border transition-colors ${page >= totalPages ? 'pointer-events-none opacity-50 border-gray-200 text-gray-400' : 'bg-white dark:bg-transparent border-gray-200 text-nordic hover:bg-gray-100 dark:border-primary/30 dark:text-gray-300 dark:hover:bg-primary/20 shadow-sm'}`}
+                aria-disabled={page >= totalPages}
+              >
+                {t.next || "Next"}
+              </Link>
+            </div>
           </div>
         )}
       </div>

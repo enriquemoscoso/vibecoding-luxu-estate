@@ -111,6 +111,12 @@
     "no_permission": "You don't have permission to view users.",
     "no_properties": "No properties found",
     "beds": "Beds",
-    "baths": "Baths"
+    "baths": "Baths",
+    "showing": "Showing",
+    "to": "to",
+    "of": "of",
+    "results": "results",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const locale = cookieStore.get("NEXT_LOCALE")?.value || "es";
   const dictionary = await getDictionary(locale);
   const t = dictionary.admin || {};
+  const tAuth = dictionary.auth || {};
   
   const fullName = user?.user_metadata?.full_name || user?.email || "Admin";
   const avatarUrl = user?.user_metadata?.avatar_url;
@@ -45,16 +46,28 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               <button className="p-2 rounded-full text-gray-400 hover:text-primary hover:bg-primary/5 transition-colors">
                 <span className="material-symbols-outlined text-xl">notifications</span>
               </button>
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
-                <div className="flex flex-col items-end hidden sm:flex">
-                  <span className="text-sm font-semibold text-nordic dark:text-white">{fullName}</span>
+              <div className="relative group pl-4 border-l border-gray-200 dark:border-gray-700">
+                <div className="flex items-center gap-3 cursor-pointer pb-1">
+                  <div className="flex flex-col items-end hidden sm:flex">
+                    <span className="text-sm font-semibold text-nordic dark:text-white">{fullName}</span>
+                  </div>
+                  <div className="h-9 w-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-white dark:ring-primary/20 flex items-center justify-center relative">
+                    {avatarUrl ? (
+                      <Image src={avatarUrl} alt={fullName} fill className="object-cover" />
+                    ) : (
+                      <span className="material-symbols-outlined text-gray-500">person</span>
+                    )}
+                  </div>
                 </div>
-                <div className="h-9 w-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-white dark:ring-primary/20 cursor-pointer flex items-center justify-center relative">
-                  {avatarUrl ? (
-                    <Image src={avatarUrl} alt={fullName} fill className="object-cover" />
-                  ) : (
-                    <span className="material-symbols-outlined text-gray-500">person</span>
-                  )}
+                
+                {/* Dropdown Menu */}
+                <div className="absolute right-0 top-full pt-1 w-32 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                  <div className="bg-white dark:bg-[#152e2a] rounded-lg shadow-lg border border-gray-100 dark:border-primary/20 p-1">
+                    <Link href="/" className="flex items-center justify-end gap-2 px-3 py-2 text-sm text-nordic dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-primary/10 rounded-md transition-colors w-full text-right">
+                      <span className="material-symbols-outlined text-lg">logout</span>
+                      {tAuth.logout || "Salir"}
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>

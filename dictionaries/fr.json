@@ -111,6 +111,12 @@
     "no_permission": "Vous n'avez pas la permission de voir les utilisateurs.",
     "no_properties": "Aucune propriété trouvée",
     "beds": "Lits",
-    "baths": "Salles de bain"
+    "baths": "Salles de bain",
+    "showing": "Affichage de",
+    "to": "à",
+    "of": "sur",
+    "results": "résultats",
+    "previous": "Précédent",
+    "next": "Suivant"
   }
 }

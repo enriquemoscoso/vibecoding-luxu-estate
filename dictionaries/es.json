@@ -111,6 +111,12 @@
     "no_permission": "No tienes permiso para ver a los usuarios.",
     "no_properties": "No se encontraron propiedades",
     "beds": "Camas",
-    "baths": "Baños"
+    "baths": "Baños",
+    "showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "resultados",
+    "previous": "Anterior",
+    "next": "Siguiente"
   }
 }

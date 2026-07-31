@@ -104,7 +104,7 @@ export default function Navbar() {
               <div className="flex flex-col items-end justify-center pl-4 border-l border-nordic-dark/10 dark:border-white/10 ml-2 gap-1 py-1">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-semibold text-mosque dark:text-[#D9ECC8]">
-                    {user.user_metadata?.full_name || user.email?.split('@')[0] || "Usuario"}
+                    {user.user_metadata?.full_name || user.email?.split('@')[0] || t("auth.user")}
                   </span>
                   <div className="w-9 h-9 rounded-full bg-mosque dark:bg-[#D9ECC8] text-white dark:text-nordic-dark flex items-center justify-center shadow-sm overflow-hidden shrink-0 relative">
                     {user.user_metadata?.avatar_url ? (
@@ -129,7 +129,7 @@ export default function Navbar() {
                   className="flex items-center gap-1 text-xs text-nordic-dark/70 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors mr-1"
                 >
                   <span className="material-icons text-[14px]">logout</span>
-                  Salir
+                  {t("auth.logout")}
                 </button>
               </div>
             ) : (
@@ -138,7 +138,7 @@ export default function Navbar() {
                   href="/login"
                   className="inline-flex items-center justify-center px-4 py-1.5 text-sm font-medium text-white bg-mosque hover:bg-mosque/90 rounded-lg transition-colors"
                 >
-                  Iniciar sesión
+                  {t("auth.login")}
                 </Link>
               </div>
             )}

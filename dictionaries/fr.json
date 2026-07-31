@@ -64,5 +64,21 @@
     "ac": "Climatisation",
     "wifi": "Wi-Fi",
     "patio": "Patio / Terrasse"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "logout": "Déconnexion",
+    "user": "Utilisateur"
+  },
+  "login": {
+    "title": "Bienvenue sur LuxeEstate",
+    "subtitle": "Débloquez des propriétés exclusives dans le monde entier.",
+    "continue_google": "Continuer avec Google",
+    "continue_github": "Continuer avec GitHub",
+    "no_account": "Vous n'avez pas de compte ?",
+    "sign_up": "S'inscrire",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "help": "Centre d'aide"
   }
 }

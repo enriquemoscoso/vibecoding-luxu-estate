@@ -5,6 +5,12 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+
+const MapPreview = dynamic(() => import('@/components/MapPreview'), { 
+  ssr: false,
+  loading: () => <div className="flex items-center justify-center h-full w-full bg-gray-100 dark:bg-gray-800"><span className="material-symbols-outlined animate-spin text-mosque">sync</span></div>
+});
 
 export interface PropertyData {
   id?: string;
@@ -22,6 +28,8 @@ export interface PropertyData {
   amenities: string[];
   imageUrl: string;
   images: string[];
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface PropertyFormProps {
@@ -67,6 +75,8 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
     amenities: initialData?.amenities || [],
     imageUrl: initialData?.imageUrl || "",
     images: initialData?.images || [],
+    latitude: initialData?.latitude || null,
+    longitude: initialData?.longitude || null,
   });
 
   const [imagesList, setImagesList] = useState<ImageState[]>(() => {
@@ -107,6 +117,14 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
       }
       return { ...prev, amenities: [...amenities, amenity] };
     });
+  };
+
+  const handleLocationSelect = (lat: number, lng: number) => {
+    setFormData(prev => ({
+      ...prev,
+      latitude: Number(lat.toFixed(6)),
+      longitude: Number(lng.toFixed(6))
+    }));
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -204,7 +222,9 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
         parking: Number(formData.parking),
         amenities: formData.amenities,
         imageUrl: mainUrl,
-        images: galleryUrls
+        images: galleryUrls,
+        latitude: formData.latitude ? Number(formData.latitude) : null,
+        longitude: formData.longitude ? Number(formData.longitude) : null
       };
 
       if (isEdit && initialData?.id) {
@@ -357,9 +377,24 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
               <label htmlFor="address" className="block text-sm font-medium text-nordic dark:text-gray-300 mb-1.5 font-sf-pro">{dict.address || "Address"}</label>
               <input type="text" id="address" name="address" value={formData.address} onChange={handleChange} className="w-full px-4 py-2.5 rounded-md border border-gray-200 dark:border-primary/20 bg-white dark:bg-[#0c1f1c] text-nordic dark:text-white placeholder-gray-400 focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm font-sf-pro" placeholder={dict.address_placeholder || "Street Address, City, Zip"} />
             </div>
-            <div className="relative h-48 w-full rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 group flex items-center justify-center">
-               <span className="text-gray-400 text-sm">Map Preview Placeholder</span>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="latitude" className="block text-sm font-medium text-nordic dark:text-gray-300 mb-1.5 font-sf-pro">{dict.latitude || "Latitude"}</label>
+                <input type="number" step="any" id="latitude" name="latitude" value={formData.latitude || ''} onChange={handleNumberChange} className="w-full px-4 py-2.5 rounded-md border border-gray-200 dark:border-primary/20 bg-white dark:bg-[#0c1f1c] text-nordic dark:text-white placeholder-gray-400 focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm font-sf-pro" placeholder="e.g. 40.7128" />
+              </div>
+              <div>
+                <label htmlFor="longitude" className="block text-sm font-medium text-nordic dark:text-gray-300 mb-1.5 font-sf-pro">{dict.longitude || "Longitude"}</label>
+                <input type="number" step="any" id="longitude" name="longitude" value={formData.longitude || ''} onChange={handleNumberChange} className="w-full px-4 py-2.5 rounded-md border border-gray-200 dark:border-primary/20 bg-white dark:bg-[#0c1f1c] text-nordic dark:text-white placeholder-gray-400 focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm font-sf-pro" placeholder="e.g. -74.0060" />
+              </div>
             </div>
+            <div className="relative w-full rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 group flex items-center justify-center z-0 mt-4" style={{ height: '256px', minHeight: '256px' }}>
+              <MapPreview 
+                latitude={formData.latitude !== null && formData.latitude !== undefined && formData.latitude !== 0 ? Number(formData.latitude) : null} 
+                longitude={formData.longitude !== null && formData.longitude !== undefined && formData.longitude !== 0 ? Number(formData.longitude) : null} 
+                onLocationSelect={handleLocationSelect}
+              />
+            </div>
+            <p className="text-xs text-gray-500 font-sf-pro mt-2">{dict.click_map || "Click on the map to set the exact location"}</p>
           </div>
         </div>
 

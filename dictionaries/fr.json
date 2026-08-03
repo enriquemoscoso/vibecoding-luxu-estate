@@ -143,6 +143,8 @@
     "parking_spots": "Places de parking",
     "area_sqm": "Superficie (m²)",
     "location": "Emplacement",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
     "address_optional": "Adresse (Optionnelle)",
     "amenities": "Commodités",
     "amenities_list": {

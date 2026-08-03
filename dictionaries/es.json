@@ -140,6 +140,8 @@
     "click_drag": "Haz clic o arrastra las imágenes aquí",
     "max_file": "Tamaño máximo 5MB por imagen",
     "location": "Ubicación",
+    "latitude": "Latitud",
+    "longitude": "Longitud",
     "address": "Dirección",
     "details": "Detalles",
     "area": "Área (m²)",

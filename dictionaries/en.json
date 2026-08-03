@@ -140,6 +140,8 @@
     "click_drag": "Click or drag images here",
     "max_file": "Max file size 5MB per image",
     "location": "Location",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
     "address": "Address",
     "address_optional": "Address (Optional)",
     "details": "Details",

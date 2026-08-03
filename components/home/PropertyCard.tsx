@@ -11,9 +11,9 @@ interface PropertyCardProps {
 }
 
 export default function PropertyCard({ property, className = "" }: PropertyCardProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isForSale = property.listingType === "SALE";
-  const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
+  const href = `/properties/${property.id}`;
 
   return (
     <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col relative ${className}`}>
@@ -44,7 +44,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
       <div className="p-4 flex flex-col flex-grow relative z-20 pointer-events-none">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark dark:text-white">
-            ${Number(property.price).toLocaleString()}
+            ${Number(property.price).toLocaleString(locale)}
             {!isForSale && <span className="text-sm font-normal text-nordic-muted">/mo</span>}
           </h3>
         </div>
@@ -64,7 +64,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
             <span className="material-icons text-sm text-mosque/80">bathtub</span> {property.bathrooms}
           </div>
           <div className="flex items-center gap-1 text-nordic-muted text-xs dark:text-gray-400">
-            <span className="material-icons text-sm text-mosque/80">square_foot</span> {Number(property.area).toLocaleString()}m²
+            <span className="material-icons text-sm text-mosque/80">square_foot</span> {Number(property.area).toLocaleString(locale)}m²
           </div>
         </div>
       </div>

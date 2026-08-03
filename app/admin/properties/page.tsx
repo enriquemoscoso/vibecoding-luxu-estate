@@ -53,9 +53,9 @@ export default async function AdminPropertiesPage(props: {
         </div>
         <div className="flex items-center gap-3">
           <PropertySearch placeholder={t.search_properties || "Buscar propiedad..."} />
-          <button className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md shadow-primary/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+          <Link href="/admin/properties/add" className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md shadow-primary/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
             <span className="material-symbols-outlined text-base">add</span> {t.add_property || "Add New Property"}
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -104,22 +104,24 @@ export default async function AdminPropertiesPage(props: {
           <div key={prop.id} className="group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 border-b border-gray-100 dark:border-primary/10 hover:bg-background-light dark:hover:bg-primary/5 transition-colors items-center">
             {/* Property Details */}
             <div className="col-span-12 md:col-span-6 flex gap-4 items-center">
-              <div className="relative h-20 w-28 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200">
+              <Link href={`/admin/properties/edit/${prop.id}`} className="relative h-20 w-28 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200 block group/img">
                 {prop.imageUrl ? (
-                  <Image src={prop.imageUrl} alt={prop.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <Image src={prop.imageUrl} alt={prop.title} fill className="object-cover transition-transform duration-500 group-hover/img:scale-105" />
                 ) : (
                   <span className="material-symbols-outlined absolute inset-0 flex items-center justify-center text-gray-400">image</span>
                 )}
-              </div>
+              </Link>
               <div>
-                <h3 className="text-lg font-bold text-nordic dark:text-white group-hover:text-primary transition-colors cursor-pointer">{prop.title}</h3>
+                <Link href={`/admin/properties/edit/${prop.id}`}>
+                  <h3 className="text-lg font-bold text-nordic dark:text-white hover:text-primary transition-colors cursor-pointer">{prop.title}</h3>
+                </Link>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{prop.address || 'Address not available'}</p>
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400 dark:text-gray-500">
                   <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">bed</span> {prop.bedrooms || 0} {t.beds || "Beds"}</span>
                   <span className="w-1 h-1 rounded-full bg-gray-300"></span>
                   <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">bathtub</span> {prop.bathrooms || 0} {t.baths || "Baths"}</span>
                   <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                  <span>{prop.squareFootage || 0} sqft</span>
+                  <span>{prop.area || 0} m²</span>
                 </div>
               </div>
             </div>
@@ -140,9 +142,9 @@ export default async function AdminPropertiesPage(props: {
             
             {/* Actions */}
             <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
-              <button className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all tooltip-trigger" title="Edit Property">
+              <Link href={`/admin/properties/edit/${prop.id}`} className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all tooltip-trigger" title="Edit Property">
                 <span className="material-symbols-outlined text-xl">edit</span>
-              </button>
+              </Link>
               <button className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all tooltip-trigger" title="Delete Property">
                 <span className="material-symbols-outlined text-xl">delete</span>
               </button>

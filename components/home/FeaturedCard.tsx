@@ -10,8 +10,8 @@ interface FeaturedCardProps {
 }
 
 export default function FeaturedCard({ property }: FeaturedCardProps) {
-  const { t } = useTranslation();
-  const href = property.slug ? `/properties/${property.slug}` : `/properties/the-glass-pavilion`;
+  const { t, locale } = useTranslation();
+  const href = `/properties/${property.id}`;
 
   return (
     <div className="group relative rounded-xl overflow-hidden shadow-soft bg-white dark:bg-white/5 h-full flex flex-col cursor-pointer">
@@ -47,7 +47,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
             </p>
           </div>
           <span className="text-xl font-semibold text-mosque dark:text-primary">
-            ${property.price.toLocaleString()}
+            ${property.price.toLocaleString(locale)}
           </span>
         </div>
 
@@ -59,7 +59,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
             <span className="material-icons text-lg">bathtub</span> {property.bathrooms} {t("property.baths")}
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm dark:text-gray-400">
-            <span className="material-icons text-lg">square_foot</span> {property.area.toLocaleString()} m²
+            <span className="material-icons text-lg">square_foot</span> {property.area.toLocaleString(locale)} m²
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
+import DeletePropertyButton from "@/components/admin/DeletePropertyButton";
 
 export default async function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
   const cookieStore = await cookies();
@@ -41,6 +42,14 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
               {t.edit_subtitle || "Update the details of the property below. Fields marked with * are mandatory."}
             </p>
           </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <DeletePropertyButton 
+            propertyId={property.id} 
+            isActive={property.is_active !== false}
+            activeText={t.delete_property || "Delete Property"}
+            inactiveText={t.restore_property || "Restore Property"}
+          />
         </div>
       </header>
       

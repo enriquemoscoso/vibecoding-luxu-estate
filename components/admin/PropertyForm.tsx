@@ -63,7 +63,7 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
   const [formData, setFormData] = useState<PropertyData>({
     title: initialData?.title || "",
     price: initialData?.price || 0,
-    listingType: initialData?.listingType || "for-sale",
+    listingType: initialData?.listingType || "SALE",
     propertyType: initialData?.propertyType || "apartment",
     description: initialData?.description || "",
     address: initialData?.address || "",
@@ -286,9 +286,9 @@ export default function PropertyForm({ initialData, isEdit = false, dict = {} }:
               <div>
                 <label htmlFor="listingType" className="block text-sm font-medium text-nordic dark:text-gray-300 mb-1.5 font-sf-pro">{dict.status || "Status"}</label>
                 <select id="listingType" name="listingType" value={formData.listingType} onChange={handleChange} className="w-full px-4 py-2.5 rounded-md border border-gray-200 dark:border-primary/20 bg-white dark:bg-[#0c1f1c] text-nordic dark:text-white focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-base font-sf-pro cursor-pointer">
-                  <option value="for-sale">{dict.for_sale || "For Sale"}</option>
-                  <option value="for-rent">{dict.for_rent || "For Rent"}</option>
-                  <option value="sold">{dict.sold || "Sold"}</option>
+                  <option value="SALE">{dict.for_sale || "For Sale"}</option>
+                  <option value="RENT">{dict.for_rent || "For Rent"}</option>
+                  <option value="SOLD">{dict.sold || "Sold"}</option>
                 </select>
               </div>
               <div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import PropertySearch from "@/components/admin/PropertySearch";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { cookies } from "next/headers";
+import DeletePropertyButton from "@/components/admin/DeletePropertyButton";
 
 export default async function AdminPropertiesPage(props: {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -101,10 +102,10 @@ export default async function AdminPropertiesPage(props: {
         </div>
 
         {properties?.map((prop) => (
-          <div key={prop.id} className="group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 border-b border-gray-100 dark:border-primary/10 hover:bg-background-light dark:hover:bg-primary/5 transition-colors items-center">
+          <div key={prop.id} className={`group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 border-b border-gray-100 dark:border-primary/10 transition-colors items-center ${prop.is_active !== false ? 'hover:bg-background-light dark:hover:bg-primary/5' : 'bg-gray-50/50 dark:bg-gray-900/20'}`}>
             {/* Property Details */}
             <div className="col-span-12 md:col-span-6 flex gap-4 items-center">
-              <Link href={`/admin/properties/edit/${prop.id}`} className="relative h-20 w-28 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200 block group/img">
+              <Link href={`/admin/properties/edit/${prop.id}`} className={`relative h-20 w-28 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200 block group/img ${prop.is_active !== false ? '' : 'opacity-60 grayscale'}`}>
                 {prop.imageUrl ? (
                   <Image src={prop.imageUrl} alt={prop.title} fill className="object-cover transition-transform duration-500 group-hover/img:scale-105" />
                 ) : (
@@ -113,9 +114,9 @@ export default async function AdminPropertiesPage(props: {
               </Link>
               <div>
                 <Link href={`/admin/properties/edit/${prop.id}`}>
-                  <h3 className="text-lg font-bold text-nordic dark:text-white hover:text-primary transition-colors cursor-pointer">{prop.title}</h3>
+                  <h3 className={`text-lg font-bold hover:text-primary transition-colors cursor-pointer ${prop.is_active !== false ? 'text-nordic dark:text-white' : 'text-gray-400 dark:text-gray-500 line-through decoration-gray-300 dark:decoration-gray-600'}`}>{prop.title}</h3>
                 </Link>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{prop.address || 'Address not available'}</p>
+                <p className={`text-sm ${prop.is_active !== false ? 'text-gray-500 dark:text-gray-400' : 'text-gray-400 dark:text-gray-600'}`}>{prop.address || 'Address not available'}</p>
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400 dark:text-gray-500">
                   <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">bed</span> {prop.bedrooms || 0} {t.beds || "Beds"}</span>
                   <span className="w-1 h-1 rounded-full bg-gray-300"></span>
@@ -128,26 +129,39 @@ export default async function AdminPropertiesPage(props: {
             
             {/* Price */}
             <div className="col-span-6 md:col-span-2">
-              <div className="text-base font-semibold text-nordic dark:text-gray-200">${prop.price?.toLocaleString()}</div>
+              <div className={`text-base font-semibold ${prop.is_active !== false ? 'text-nordic dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}>${prop.price?.toLocaleString()}</div>
               <div className="text-xs text-gray-400">{prop.propertyType}</div>
             </div>
             
             {/* Status */}
             <div className="col-span-6 md:col-span-2">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-hint-green text-primary border border-primary/10">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>
-                {t.active || "Active"}
-              </span>
+              {prop.is_active !== false ? (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-hint-green text-primary border border-primary/10">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>
+                  {t.active || "Active"}
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 mr-1.5"></span>
+                  {t.inactive || "Inactive"}
+                </span>
+              )}
             </div>
             
             {/* Actions */}
-            <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
-              <Link href={`/admin/properties/edit/${prop.id}`} className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all tooltip-trigger" title="Edit Property">
+            <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-3">
+              <Link href={`/admin/properties/edit/${prop.id}`} className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all tooltip-trigger bg-white dark:bg-[#0c1f1c] shadow-sm border border-gray-100 dark:border-gray-800" title="Edit Property">
                 <span className="material-symbols-outlined text-xl">edit</span>
               </Link>
-              <button className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all tooltip-trigger" title="Delete Property">
-                <span className="material-symbols-outlined text-xl">delete</span>
-              </button>
+              <div className="w-px h-8 bg-gray-200 dark:bg-gray-700 mx-1"></div>
+              <div className="bg-white dark:bg-[#0c1f1c] shadow-sm border border-gray-100 dark:border-gray-800 rounded-lg">
+                <DeletePropertyButton 
+                  propertyId={prop.id} 
+                  isActive={prop.is_active !== false}
+                  activeText={t.delete_property || "Delete Property"}
+                  inactiveText={t.restore_property || "Restore Property"}
+                />
+              </div>
             </div>
           </div>
         ))}

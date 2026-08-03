@@ -21,7 +21,7 @@ async function getPropertyById(id: string) {
     .eq('id', id)
     .single();
     
-  if (error || !property) {
+  if (error || !property || property.is_active === false) {
     return null;
   }
   return property;

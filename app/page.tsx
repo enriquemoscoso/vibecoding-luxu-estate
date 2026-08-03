@@ -42,11 +42,11 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
 
   const supabase = await createClient();
 
-  // Obtener propiedades destacadas
   const { data: featuredData } = await supabase
     .from("properties")
     .select("*")
     .eq("isFeatured", true)
+    .eq("is_active", true)
     .limit(2);
 
   const hasActiveFilters = !!(typeFilter || minPrice || maxPrice || bedrooms || bathrooms || (propertyType && propertyType !== "ANY TYPE") || location);
@@ -54,7 +54,8 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
   // Construir consulta para propiedades regulares paginadas
   let query = supabase
     .from("properties")
-    .select("*", { count: "exact" });
+    .select("*", { count: "exact" })
+    .eq("is_active", true);
 
   if (!hasActiveFilters) {
     query = query.eq("isFeatured", false);
@@ -68,7 +69,7 @@ export default async function Home(props: { searchParams: Promise<{ [key: string
   if (bedrooms) query = query.gte("bedrooms", bedrooms);
   if (bathrooms) query = query.gte("bathrooms", bathrooms);
   if (propertyType && propertyType !== "ANY TYPE") query = query.eq("propertyType", propertyType);
-  if (location) query = query.ilike("location", `%${location}%`);
+  if (location) query = query.or(`location.ilike.%${location}%,title.ilike.%${location}%,address.ilike.%${location}%`);
 
   const { data: regularData, count } = await query
     .range(from, to)
